@@ -1,64 +1,19 @@
-/* ===========================================================================
-   Lego Marveldle — lógica do jogo
-   ===========================================================================
-   Depende de CHARACTERS (definido em characters.js, carregado antes deste
-   arquivo).
-
-   QUATRO MODOS DE JOGO
-   -------------------------------
-   1) DESAFIO 2H — não existe nenhuma resposta "escrita" no código. O jogo:
-      1) calcula quantos períodos de 2 horas se passaram desde um instante
-         de referência fixo (a cada dia: 00h, 02h, 04h... 22h, sempre em
-         horário UTC — o mesmo instante para todo mundo, em qualquer fuso);
-      2) usa esse número para embaralhar (de forma determinística, via um
-         gerador pseudoaleatório com semente) a lista inteira de personagens;
-      3) percorre esse embaralhado período a período, sem repetir nenhum
-         personagem até passar por toda a lista — quando a lista acaba, um
-         novo embaralhamento (a próxima "temporada") começa.
-      É o único modo que conta para as Estatísticas, a Galeria e as
-      Conquistas.
-
-   2) SOMBRA DIÁRIO — igual ao Desafio no funcionamento (muda a cada 2 horas,
-      mesmo personagem pra todo mundo, 8 tentativas), mas usa uma semente de
-      sorteio diferente (então normalmente é um personagem diferente do
-      Desafio) e mostra a silhueta borrada do segredo como pista extra. Não
-      altera Estatísticas/Galeria/Conquistas.
-
-   3) PRÁTICA LIVRE — um personagem é sorteado de verdade (Math.random) só
-      para o jogador, sem limite de tentativas e sem hora certa.
-
-   4) SOMBRA PRÁTICA — igual à Prática Livre, mas com a silhueta borrada do
-      segredo como pista extra.
-
-   Nenhum desses três últimos modos altera as estatísticas do Desafio.
-   =========================================================================== */
-
 (() => {
   "use strict";
 
-  /* ---------------------------------------------------------------------
-     Config
-     --------------------------------------------------------------------- */
   const CHALLENGE_MAX_TRIES = 8;
-  const RESET_PERIOD_HOURS = 2; // o personagem do Desafio/Sombra Diário muda a cada 2 horas
+  const RESET_PERIOD_HOURS = 2;
   const RESET_PERIOD_MS = RESET_PERIOD_HOURS * 3600000;
-  const EPOCH_MS = Date.UTC(2026, 8, 18, 0, 0, 0); // referência fixa (18 set 2026, 00h UTC) — reinicia a contagem do #desafio a partir de um "lançamento" recente
+  const EPOCH_MS = Date.UTC(2026, 8, 18, 0, 0, 0);
   const STORAGE_PREFIX = "legoMarveldle_";
   const CHALLENGE_SEED = 1000003;
-  const SHADOW_DAILY_SEED = 2000117; // semente diferente => geralmente um segredo diferente do Desafio
+  const SHADOW_DAILY_SEED = 2000117;
 
-  // Modos multi-tabuleiro (Duo/Team): cada palpite vale em todos os
-  // tabuleiros ainda não resolvidos; ao resolver um, ele congela. Usam o
-  // mesmo relógio de 2h do Desafio (mesmo período pra todo mundo), mas cada
-  // um sorteia seus próprios N segredos (nunca repetidos entre si) e não
-  // altera Estatísticas/Galeria/Conquistas.
   const MULTI_MODES = {
     duo:  { boards: 2, maxTries: 10, seed: 3000233, label: "DUO",  icon: "👥" },
     team: { boards: 4, maxTries: 12, seed: 4000381, label: "TEAM", icon: "🛡" },
   };
 
-  // Categoria de tamanho: as únicas "Big Figs" de LEGO Marvel Super Heroes
-  // são estas vinte — o resto do elenco joga como minifigura comum.
   const BIG_FIGS = new Set([
     "A-Bomb",
     "Abomination",
@@ -85,15 +40,9 @@
     c.sizeCategory = BIG_FIGS.has(c.name) ? "Big Fig" : "Small Fig";
   });
 
-  /* ---------------------------------------------------------------------
-     Letra inicial / letra final (pistas alfabéticas)
-     --------------------------------------------------------------------- */
   function firstLetter(character) {
     return (character && character.name ? character.name : "").trim().charAt(0).toUpperCase();
   }
-  // Nome "núcleo": tira um sufixo entre parênteses no final (ex.: "Iron Man
-  // (Mark-7)" -> "Iron Man"), pra pegar a última letra de algo mais
-  // interessante do que um ")".
   function coreName(character) {
     const name = (character && character.name) || "";
     return name.replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -115,9 +64,6 @@
     { key: "sizeCategory",  label: "Size",       type: "category" },
   ];
 
-  /* ---------------------------------------------------------------------
-     RNG determinístico (mulberry32) — mesma semente = mesma sequência
-     --------------------------------------------------------------------- */
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -138,16 +84,6 @@
     return arr;
   }
 
-  /* ---------------------------------------------------------------------
-     Período do desafio (a cada 2 horas: 00h, 02h, 04h... 22h UTC)
-     -------------------------------------------------------------------
-     O personagem secreto muda a cada 2 horas, no mesmo instante para todo
-     mundo (não depende do fuso de quem está jogando). Contamos quantos
-     blocos de 2 horas já se passaram desde um instante de referência fixo
-     (EPOCH_MS) e usamos esse número como semente do sorteio. Desafio e
-     Sombra Diário compartilham o mesmo relógio (mesmo periodIndex/resetAt),
-     só usam sementes de embaralhamento diferentes.
-     --------------------------------------------------------------------- */
   function currentPeriodIndex(nowMs) {
     return Math.floor((nowMs - EPOCH_MS) / RESET_PERIOD_MS);
   }
@@ -158,7 +94,6 @@
     const n = CHARACTERS.length;
     const cycle = Math.floor(periodIndex / n);
     const posInCycle = ((periodIndex % n) + n) % n;
-    // semente única por temporada (cycle) — cada temporada é um embaralhado novo
     const order = seededShuffle(CHARACTERS, seedBase * (cycle + 1));
     return order[posInCycle];
   }
@@ -178,9 +113,6 @@
     const periodIndex = currentPeriodIndex(Date.now());
     return { ...getPeriodInfo(periodIndex), character: pickForPeriod(periodIndex, SHADOW_DAILY_SEED) };
   }
-  // Sorteia N personagens distintos para o período atual (Duo/Team). Como
-  // vêm de um único embaralhado, nunca se repetem entre si dentro do mesmo
-  // período.
   function pickManyForPeriod(periodIndex, seedBase, count) {
     const order = seededShuffle(CHARACTERS, seedBase * (periodIndex + 7) + count);
     return order.slice(0, count);
@@ -191,9 +123,6 @@
     return { ...getPeriodInfo(periodIndex), secrets: pickManyForPeriod(periodIndex, cfg.seed, cfg.boards) };
   }
 
-  /* ---------------------------------------------------------------------
-     Modos livres — personagem aleatório de verdade, sem período fixo
-     --------------------------------------------------------------------- */
   function randomCharacter(excludeId) {
     if (CHARACTERS.length <= 1) return CHARACTERS[0];
     let pick;
@@ -212,9 +141,6 @@
     };
   }
 
-  /* ---------------------------------------------------------------------
-     Estado dos modos multi-tabuleiro (Duo/Team)
-     --------------------------------------------------------------------- */
   function idsEqual(a, b) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
     return a.every((v, i) => v === b[i]);
@@ -231,9 +157,6 @@
     };
   }
 
-  /* ---------------------------------------------------------------------
-     Utilitários
-     --------------------------------------------------------------------- */
   function normalize(str) {
     return (str || "")
       .normalize("NFD")
@@ -269,14 +192,11 @@
       maxStreak: 0,
       distribution: new Array(maxTries).fill(0),
       lastFinishedPeriodIndex: null,
-      totalGuesses: 0,   // total de palpites enviados no Desafio (contando derrotas/jogos em andamento)
-      oneShotWins: 0,    // vitórias na primeira tentativa
+      totalGuesses: 0,
+      oneShotWins: 0,
     };
   }
 
-  /* ---------------------------------------------------------------------
-     Estado
-     --------------------------------------------------------------------- */
   const VALID_MODES = ["challenge", "shadowDaily", "practice", "shadowPractice", "duo", "team"];
   let mode = loadJSON("mode", "challenge");
   if (!VALID_MODES.includes(mode)) mode = "challenge";
@@ -290,13 +210,9 @@
 
   let showPhoto = loadJSON("showPhoto", true);
 
-  // Migra estatísticas antigas preenchendo os campos novos que ainda não existiam.
   let stats = Object.assign(defaultStats(CHALLENGE_MAX_TRIES), loadJSON("stats", {}));
 
-  // Galeria: só personagens VENCIDOS no Desafio 2h entram aqui.
-  // { [characterId]: { wins, bestTries, worstTries } }
   let gallery = loadJSON("gallery", {});
-  // Conquistas desbloqueadas: { [achievementId]: isoTimestamp }
   let achievements = loadJSON("achievements", {});
 
   let challengeState = loadJSON("state_" + today.periodKey, null);
@@ -328,7 +244,7 @@
     practiceState = newFreeState(null);
   }
 
-  let shadowPracticeState = loadJSON("shadowState", null); // chave antiga reaproveitada
+  let shadowPracticeState = loadJSON("shadowState", null);
   if (!shadowPracticeState || !byId(shadowPracticeState.secretId)) {
     shadowPracticeState = newFreeState(null);
   }
@@ -342,9 +258,6 @@
     teamState = newMultiState(todayTeam.periodIndex, todayTeam.secrets);
   }
 
-  // Estados de períodos passados (state_<periodo>, duoState_<periodo>, etc.)
-  // nunca eram apagados — cada 2h sobrava mais uma chave no localStorage.
-  // Mantém só a chave do período atual de cada categoria.
   function pruneOldPeriodStates() {
     try {
       const keepKey = {
@@ -363,13 +276,10 @@
       }
       toRemove.forEach((k) => localStorage.removeItem(k));
     } catch {
-      /* localStorage indisponível — ignora */
     }
   }
   pruneOldPeriodStates();
 
-  // "Contexto" ativo — tudo abaixo trabalha em cima do modo atual, sem
-  // duplicar a lógica de comparação, renderização ou envio de palpite.
   function activeSecret() {
     if (mode === "practice") return byId(practiceState.secretId);
     if (mode === "shadowPractice") return byId(shadowPracticeState.secretId);
@@ -389,7 +299,6 @@
   }
   function isFreeMode() { return mode === "practice" || mode === "shadowPractice"; }
   function isMultiMode() { return mode === "duo" || mode === "team"; }
-  // Desafio, Sombra Diário, Duo e Team compartilham o mesmo relógio de 2h.
   function isDailyMode() { return mode === "challenge" || mode === "shadowDaily" || isMultiMode(); }
   function isShadowMode() { return mode === "shadowDaily" || mode === "shadowPractice"; }
   function activeMultiState() { return mode === "duo" ? duoState : teamState; }
@@ -415,9 +324,6 @@
   function persistAchievements() { saveJSON("achievements", achievements); }
   function persistShowPhoto() { saveJSON("showPhoto", showPhoto); }
 
-  /* ---------------------------------------------------------------------
-     DOM refs
-     --------------------------------------------------------------------- */
   const $ = (sel) => document.querySelector(sel);
   const input = $("#guess-input");
   const suggestionsEl = $("#suggestions");
@@ -469,9 +375,6 @@
   let activeSuggestionIndex = -1;
   let currentSuggestions = [];
 
-  /* ---------------------------------------------------------------------
-     Toast
-     --------------------------------------------------------------------- */
   let toastTimer = null;
   function toast(msg) {
     let el = document.getElementById("toast");
@@ -487,9 +390,6 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
-  /* ---------------------------------------------------------------------
-     Render: cabeçalho da tabela
-     --------------------------------------------------------------------- */
   const GRID_TEMPLATE = ["144px", "64px", "64px", "118px", "140px", "118px", "84px", "128px", "118px"].join(" ");
 
   function buildHeaderEl() {
@@ -516,9 +416,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     Comparação de atributos
-     --------------------------------------------------------------------- */
   function compareCategory(col, guessChar, secretChar) {
     const gVal = guessChar[col.key];
     const sVal = secretChar[col.key];
@@ -537,8 +434,6 @@
     return { cls: "wrong", arrow: sVal > gVal ? "up" : "down" };
   }
 
-  // Letras (inicial/final): mesma lógica de seta que os campos numéricos,
-  // mas comparando ordem alfabética (A antes de B, etc.).
   function compareLetter(col, guessChar, secretChar) {
     const g = col.letterFn(guessChar);
     const s = col.letterFn(secretChar);
@@ -551,12 +446,6 @@
     return value;
   }
 
-  /* ---------------------------------------------------------------------
-     Render: uma linha de palpite
-     --------------------------------------------------------------------- */
-  // secret e tryNumber são explícitos (em vez de vir de activeSecret()/
-  // activeState()) para essa mesma função poder desenhar tanto o tabuleiro
-  // único quanto cada mini-tabuleiro dos modos Duo/Team.
   function buildRow(guessChar, secret, tryNumber) {
     const row = document.createElement("div");
     row.className = "guess-row";
@@ -641,9 +530,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     Render: tabuleiros dos modos Duo/Team
-     --------------------------------------------------------------------- */
   function renderMultiBoard() {
     if (!multiBoardWrap) return;
     const state = activeMultiState();
@@ -691,9 +577,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     Estado da UI (tentativas, badge, input travado)
-     --------------------------------------------------------------------- */
   function refreshMeta() {
     if (isMultiMode()) return refreshMultiMeta();
     const state = activeState();
@@ -749,9 +632,6 @@
     }
   }
 
-  /* ---------------------------------------------------------------------
-     Autocomplete
-     --------------------------------------------------------------------- */
   function closeSuggestions() {
     suggestionsEl.hidden = true;
     suggestionsEl.innerHTML = "";
@@ -857,12 +737,9 @@
     if (!comboboxEl.contains(e.target)) closeSuggestions();
   });
 
-  /* ---------------------------------------------------------------------
-     Envio de palpite
-     --------------------------------------------------------------------- */
   function shakeInput() {
     input.classList.remove("shake");
-    void input.offsetWidth; // reflow p/ reiniciar a animação
+    void input.offsetWidth;
     input.classList.add("shake");
   }
 
@@ -932,10 +809,6 @@
     input.focus();
   }
 
-  /* ---------------------------------------------------------------------
-     Envio de palpite — modos Duo/Team (um palpite vale em todos os
-     tabuleiros ainda abertos; o tabuleiro resolvido congela)
-     --------------------------------------------------------------------- */
   function submitMultiGuess() {
     const cfg = MULTI_MODES[mode];
     const state = activeMultiState();
@@ -983,9 +856,6 @@
     input.focus();
   }
 
-  /* ---------------------------------------------------------------------
-     Estouro em quadrinho quando acerta o personagem secreto
-     --------------------------------------------------------------------- */
   const WIN_PHRASES = ["CORRECT!", "BINGO!", "TA-DA!", "NAILED IT!", "SHAZAM!"];
   function addWinBurst(rowEl) {
     const photoCell = rowEl && rowEl.querySelector(".photo-cell");
@@ -998,9 +868,6 @@
 
   btnGuess.addEventListener("click", submitGuess);
 
-  /* ---------------------------------------------------------------------
-     Galeria — apenas personagens vencidos no Desafio 2h
-     --------------------------------------------------------------------- */
   function recordGalleryWin(character, tries) {
     const prev = gallery[character.id];
     if (prev) {
@@ -1027,9 +894,6 @@
     return best;
   }
 
-  /* ---------------------------------------------------------------------
-     Conquistas
-     --------------------------------------------------------------------- */
   const ACHIEVEMENTS = [
     { id: "primeiro-bloco", tier: "bronze", icon: "🥉", name: "First brick",
       desc: "Make your first guess.", test: () => stats.totalGuesses >= 1 },
@@ -1071,12 +935,9 @@
     }
   }
 
-  /* ---------------------------------------------------------------------
-     Estatísticas
-     --------------------------------------------------------------------- */
   function recordStats() {
-    if (mode !== "challenge") return; // só o Desafio 2h altera as estatísticas
-    if (stats.lastFinishedPeriodIndex === today.periodIndex) return; // já contado
+    if (mode !== "challenge") return;
+    if (stats.lastFinishedPeriodIndex === today.periodIndex) return;
     stats.played += 1;
     if (challengeState.won) {
       stats.wins += 1;
@@ -1159,9 +1020,6 @@
     btnShareStats.classList.toggle("hidden", !(mode === "challenge" && challengeState.finished));
   }
 
-  /* ---------------------------------------------------------------------
-     Galeria (modal) — almanaque só com personagens vencidos no Desafio 2h
-     --------------------------------------------------------------------- */
   function renderGalleryModal() {
     const grid = $("#gallery-grid");
     const countEl = $("#gallery-count");
@@ -1205,9 +1063,6 @@
     });
   }
 
-  /* ---------------------------------------------------------------------
-     Conquistas (modal)
-     --------------------------------------------------------------------- */
   const TIER_META = {
     bronze: { title: "🥉 Easy", cls: "tier-bronze" },
     prata:  { title: "🥈 Medium", cls: "tier-prata" },
@@ -1260,9 +1115,6 @@
   if (btnOpenGallery) btnOpenGallery.addEventListener("click", () => openModal("modal-gallery"));
   if (btnOpenAchievements) btnOpenAchievements.addEventListener("click", () => openModal("modal-achievements"));
 
-  /* ---------------------------------------------------------------------
-     Modal de resultado
-     --------------------------------------------------------------------- */
   function renderResultModal() {
     if (isMultiMode()) return renderMultiResultModal();
     const state = activeState();
@@ -1351,9 +1203,6 @@
     body.appendChild(p2);
   }
 
-  /* ---------------------------------------------------------------------
-     Compartilhar
-     --------------------------------------------------------------------- */
   function emojiForCategory(cls) {
     if (cls === "correct") return "🟩";
     if (cls === "partial") return "🟨";
@@ -1443,7 +1292,6 @@
         return;
       }
     } catch {
-      /* usuário cancelou o share nativo — cai pro clipboard abaixo */
     }
     try {
       await navigator.clipboard.writeText(text);
@@ -1456,9 +1304,6 @@
   btnShareStats.addEventListener("click", shareResult);
   btnShareResult.addEventListener("click", shareResult);
 
-  /* ---------------------------------------------------------------------
-     Modais genéricos
-     --------------------------------------------------------------------- */
   function openModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1491,20 +1336,13 @@
   btnHelp.addEventListener("click", () => openModal("modal-help"));
   btnSettings.addEventListener("click", () => openModal("modal-settings"));
 
-  /* ---------------------------------------------------------------------
-     Configurações
-     --------------------------------------------------------------------- */
   togglePhoto.checked = showPhoto;
   togglePhoto.addEventListener("change", () => {
     showPhoto = togglePhoto.checked;
     persistShowPhoto();
-    renderBoard(); // reconstrói as linhas já jogadas com/sem foto
+    renderBoard();
   });
 
-  /* ---------------------------------------------------------------------
-     Contagem regressiva até o próximo período de 2h (Desafio e Sombra
-     Diário compartilham o mesmo relógio de reset)
-     --------------------------------------------------------------------- */
   const resetCountdownEl = $("#reset-countdown");
   let reloadQueued = false;
 
@@ -1523,7 +1361,6 @@
       resetCountdownEl.textContent = "00:00:00";
       if (!reloadQueued) {
         reloadQueued = true;
-        // dá uma folguinha pro relógio do servidor/CDN assentar antes de recarregar
         setTimeout(() => window.location.reload(), 2000);
       }
       return;
@@ -1531,9 +1368,6 @@
     resetCountdownEl.textContent = formatCountdown(msLeft);
   }
 
-  /* ---------------------------------------------------------------------
-     Modos livres (Prática / Sombra Prática) — novo personagem sob demanda
-     --------------------------------------------------------------------- */
   function startNewFreeRound() {
     if (mode === "shadowPractice") {
       const previousId = shadowPracticeState.secretId;
@@ -1556,10 +1390,6 @@
 
   if (btnNewFree) btnNewFree.addEventListener("click", startNewFreeRound);
 
-  /* ---------------------------------------------------------------------
-     Modos Sombra (Diário e Prática) — o segredo aparece borrado acima do
-     tabuleiro
-     --------------------------------------------------------------------- */
   function updateShadowHint() {
     if (!isShadowMode()) return;
     const secret = activeSecret();
@@ -1569,9 +1399,6 @@
     }
   }
 
-  /* ---------------------------------------------------------------------
-     Troca de modo (Desafio 2h / Sombra Diário / Prática / Sombra Prática)
-     --------------------------------------------------------------------- */
   const MODE_META = {
     challenge:      { icon: "⏱",  label: "2H CHALLENGE" },
     shadowDaily:    { icon: "🌘", label: "DAILY SHADOW" },
@@ -1665,9 +1492,6 @@
   if (btnModes) btnModes.addEventListener("click", () => openModal("modal-mode-select"));
   if (modeIndicator) modeIndicator.addEventListener("click", () => openModal("modal-mode-select"));
 
-  /* ---------------------------------------------------------------------
-     Boot
-     --------------------------------------------------------------------- */
   renderHeader();
   applyModeUI();
   markActiveModeCard();

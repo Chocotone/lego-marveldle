@@ -1,5 +1,3 @@
-/* Generated from data/characters.json. Do not edit by hand. */
-
 const CHARACTERS = [
   {
     "id": "002",
