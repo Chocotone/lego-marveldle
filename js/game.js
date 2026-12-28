@@ -82,7 +82,7 @@
     "Venom (Big)",
   ]);
   CHARACTERS.forEach((c) => {
-    c.sizeCategory = BIG_FIGS.has(c.name) ? "Fig Grande" : "Fig Pequena";
+    c.sizeCategory = BIG_FIGS.has(c.name) ? "Big Fig" : "Small Fig";
   });
 
   /* ---------------------------------------------------------------------
@@ -104,15 +104,15 @@
   }
 
   const COLUMNS = [
-    { key: "photo",         label: "Personagem",    type: "photo" },
-    { key: "firstLetter",   label: "1ª Letra",       type: "letter", letterFn: firstLetter },
-    { key: "lastLetter",    label: "Última Letra",  type: "letter", letterFn: lastLetter },
-    { key: "faction",       label: "Alinhamento",   type: "category" },
-    { key: "team",          label: "Time",          type: "category" },
-    { key: "race",          label: "Raça",          type: "category", groupKey: "raceGroup" },
-    { key: "locomotion",    label: "Locomoção",     type: "category" },
-    { key: "coins",         label: "Custo (studs)", type: "numeric" },
-    { key: "sizeCategory",  label: "Tamanho",       type: "category" },
+    { key: "photo",         label: "Character",    type: "photo" },
+    { key: "firstLetter",   label: "1st Letter",       type: "letter", letterFn: firstLetter },
+    { key: "lastLetter",    label: "Last Letter",  type: "letter", letterFn: lastLetter },
+    { key: "faction",       label: "Alignment",   type: "category" },
+    { key: "team",          label: "Team",          type: "category" },
+    { key: "race",          label: "Race",          type: "category", groupKey: "raceGroup" },
+    { key: "locomotion",    label: "Travel",     type: "category" },
+    { key: "coins",         label: "Cost (studs)", type: "numeric" },
+    { key: "sizeCategory",  label: "Size",       type: "category" },
   ];
 
   /* ---------------------------------------------------------------------
@@ -547,7 +547,7 @@
   }
 
   function formatValue(col, value) {
-    if (col.key === "coins") return value == null ? "N/A" : value.toLocaleString("pt-BR");
+    if (col.key === "coins") return value == null ? "N/A" : value.toLocaleString("en-US");
     return value;
   }
 
@@ -660,17 +660,17 @@
       const title = document.createElement("div");
       title.className = "multi-board-card-title";
       const label = document.createElement("span");
-      label.textContent = `Tabuleiro ${i + 1}`;
+      label.textContent = `Board ${i + 1}`;
       title.appendChild(label);
       if (board.solved) {
         const chip = document.createElement("span");
         chip.className = "multi-board-chip win";
-        chip.textContent = "✓ Resolvido";
+        chip.textContent = "✓ Solved";
         title.appendChild(chip);
       } else if (state.finished && !state.won) {
         const chip = document.createElement("span");
         chip.className = "multi-board-chip lose";
-        chip.textContent = `Era ${secret.name}`;
+        chip.textContent = `It was ${secret.name}`;
         title.appendChild(chip);
       }
       card.appendChild(title);
@@ -699,27 +699,27 @@
     const state = activeState();
     const maxTries = activeMaxTries();
     const used = state.guessIds.length;
-    const triesSuffix = Number.isFinite(maxTries) ? ` de ${maxTries}` : "";
+    const triesSuffix = Number.isFinite(maxTries) ? ` of ${maxTries}` : "";
 
     if (state.finished) {
       triesLabel.textContent = state.won
-        ? `Acertou em ${used}${triesSuffix}`
-        : `Não foi dessa vez — ${used}${triesSuffix}`;
+        ? `Solved in ${used}${triesSuffix}`
+        : `Not this time — ${used}${triesSuffix}`;
       gameOverBadge.classList.remove("hidden");
       gameOverBadge.classList.toggle("win", state.won);
       gameOverBadge.classList.toggle("lose", !state.won);
-      gameOverBadge.textContent = state.won ? "Vitória" : "Fim de jogo";
+      gameOverBadge.textContent = state.won ? "Victory" : "Game over";
       input.disabled = true;
       btnGuess.disabled = true;
       input.placeholder = isFreeMode()
-        ? "Clique em “Novo personagem” para jogar de novo!"
-        : "Volte em algumas horas para um novo desafio!";
+        ? "Click “New character” to play again!"
+        : "Come back in a few hours for a new challenge!";
     } else {
-      triesLabel.textContent = `Tentativa ${used + 1}${triesSuffix}`;
+      triesLabel.textContent = `Guess ${used + 1}${triesSuffix}`;
       gameOverBadge.classList.add("hidden");
       input.disabled = false;
       btnGuess.disabled = false;
-      input.placeholder = "Digite o nome de um personagem…";
+      input.placeholder = "Type a character name…";
     }
   }
 
@@ -731,21 +731,21 @@
 
     if (state.finished) {
       triesLabel.textContent = state.won
-        ? `Acertou os ${state.boards.length} em ${used} de ${cfg.maxTries}`
-        : `Não foi dessa vez — ${solvedCount}/${state.boards.length} resolvidos, ${used} de ${cfg.maxTries}`;
+        ? `Solved all ${state.boards.length} in ${used} of ${cfg.maxTries}`
+        : `Not this time — ${solvedCount}/${state.boards.length} solved, ${used} of ${cfg.maxTries}`;
       gameOverBadge.classList.remove("hidden");
       gameOverBadge.classList.toggle("win", state.won);
       gameOverBadge.classList.toggle("lose", !state.won);
-      gameOverBadge.textContent = state.won ? "Vitória" : "Fim de jogo";
+      gameOverBadge.textContent = state.won ? "Victory" : "Game over";
       input.disabled = true;
       btnGuess.disabled = true;
-      input.placeholder = "Volte em algumas horas para um novo desafio!";
+      input.placeholder = "Come back in a few hours for a new challenge!";
     } else {
-      triesLabel.textContent = `Tentativa ${used + 1} de ${cfg.maxTries} — ${solvedCount}/${state.boards.length} resolvidos`;
+      triesLabel.textContent = `Guess ${used + 1} of ${cfg.maxTries} — ${solvedCount}/${state.boards.length} solved`;
       gameOverBadge.classList.add("hidden");
       input.disabled = false;
       btnGuess.disabled = false;
-      input.placeholder = "Digite o nome de um personagem…";
+      input.placeholder = "Type a character name…";
     }
   }
 
@@ -778,7 +778,7 @@
     if (results.length === 0) {
       const li = document.createElement("li");
       li.className = "empty";
-      li.textContent = "Nenhum personagem encontrado";
+      li.textContent = "No character found";
       suggestionsEl.appendChild(li);
     } else {
       results.forEach((c, i) => {
@@ -884,12 +884,12 @@
 
     const character = resolveTypedCharacter();
     if (!character) {
-      toast("Personagem não encontrado. Escolha um da lista.");
+      toast("Character not found. Pick one from the list.");
       shakeInput();
       return;
     }
     if (state.guessIds.includes(character.id)) {
-      toast("Você já tentou esse personagem.");
+      toast("You already tried that character.");
       shakeInput();
       return;
     }
@@ -944,12 +944,12 @@
 
     const character = resolveTypedCharacter();
     if (!character) {
-      toast("Personagem não encontrado. Escolha um da lista.");
+      toast("Character not found. Pick one from the list.");
       shakeInput();
       return;
     }
     if (state.totalGuessIds.includes(character.id)) {
-      toast("Você já tentou esse personagem.");
+      toast("You already tried that character.");
       shakeInput();
       return;
     }
@@ -986,7 +986,7 @@
   /* ---------------------------------------------------------------------
      Estouro em quadrinho quando acerta o personagem secreto
      --------------------------------------------------------------------- */
-  const WIN_PHRASES = ["ACERTOU!", "BINGO!", "TCHARAM!", "É ISSO AÍ!", "SHAZAM!"];
+  const WIN_PHRASES = ["CORRECT!", "BINGO!", "TA-DA!", "NAILED IT!", "SHAZAM!"];
   function addWinBurst(rowEl) {
     const photoCell = rowEl && rowEl.querySelector(".photo-cell");
     if (!photoCell) return;
@@ -1031,27 +1031,27 @@
      Conquistas
      --------------------------------------------------------------------- */
   const ACHIEVEMENTS = [
-    { id: "primeiro-bloco", tier: "bronze", icon: "🥉", name: "Primeiro bloco",
-      desc: "Faça seu primeiro palpite.", test: () => stats.totalGuesses >= 1 },
-    { id: "heroi", tier: "bronze", icon: "🥉", name: "Herói!",
-      desc: "Acerte seu primeiro personagem.", test: () => stats.wins >= 1 },
-    { id: "detetive", tier: "bronze", icon: "🥉", name: "Detetive",
-      desc: "Acerte em 3 tentativas ou menos.",
+    { id: "primeiro-bloco", tier: "bronze", icon: "🥉", name: "First brick",
+      desc: "Make your first guess.", test: () => stats.totalGuesses >= 1 },
+    { id: "heroi", tier: "bronze", icon: "🥉", name: "Hero!",
+      desc: "Guess your first character.", test: () => stats.wins >= 1 },
+    { id: "detetive", tier: "bronze", icon: "🥉", name: "Detective",
+      desc: "Solve it in 3 guesses or fewer.",
       test: () => galleryEntries().some((row) => row.entry.bestTries <= 3) },
-    { id: "conhecedor", tier: "prata", icon: "🥈", name: "Conhecedor da Marvel",
-      desc: "Acerte 50 personagens diferentes.", test: () => galleryCount() >= 50 },
-    { id: "multiverso", tier: "prata", icon: "🥈", name: "Multiverso",
-      desc: "Acerte personagens de 10 times diferentes.",
+    { id: "conhecedor", tier: "prata", icon: "🥈", name: "Marvel Expert",
+      desc: "Guess 50 different characters.", test: () => galleryCount() >= 50 },
+    { id: "multiverso", tier: "prata", icon: "🥈", name: "Multiverse",
+      desc: "Guess characters from 10 different teams.",
       test: () => new Set(galleryEntries().map((row) => row.character.team)).size >= 10 },
     { id: "shield-database", tier: "prata", icon: "🥈", name: "S.H.I.E.L.D. Database",
-      desc: "Descubra 100 personagens.", test: () => galleryCount() >= 100 },
-    { id: "stan-lee", tier: "ouro", icon: "🥇", name: "Stan Lee aprovaria",
-      desc: "Acerte 10 desafios consecutivos.", test: () => stats.maxStreak >= 10 },
-    { id: "figurante", tier: "ouro", icon: "🥇", name: "Conhece até os figurantes",
-      desc: "Acerte um personagem genérico/capanga.",
-      test: () => galleryEntries().some((row) => row.character.team === "Capangas") },
+      desc: "Discover 100 characters.", test: () => galleryCount() >= 100 },
+    { id: "stan-lee", tier: "ouro", icon: "🥇", name: "Stan Lee would approve",
+      desc: "Win 10 challenges in a row.", test: () => stats.maxStreak >= 10 },
+    { id: "figurante", tier: "ouro", icon: "🥇", name: "Knows even the extras",
+      desc: "Guess a generic henchman.",
+      test: () => galleryEntries().some((row) => row.character.team === "Henchmen") },
     { id: "lego-master", tier: "ouro", icon: "🥇", name: "LEGO Marvel Master",
-      desc: "Descubra todos os personagens.", test: () => galleryCount() >= CHARACTERS.length },
+      desc: "Discover every character.", test: () => galleryCount() >= CHARACTERS.length },
   ];
 
   function checkAchievements() {
@@ -1066,7 +1066,7 @@
     if (newlyUnlocked.length) {
       persistAchievements();
       newlyUnlocked.forEach((a, i) => {
-        setTimeout(() => toast(`${a.icon} Conquista desbloqueada: ${a.name}`), i * 1700);
+        setTimeout(() => toast(`${a.icon} Achievement unlocked: ${a.name}`), i * 1700);
       });
     }
   }
@@ -1100,16 +1100,16 @@
       ? (stats.distribution.reduce((sum, count, i) => sum + count * (i + 1), 0) / stats.wins)
       : 0;
 
-    const heroesTotal = CHARACTERS.filter((c) => c.faction === "Herói").length;
-    const villainsTotal = CHARACTERS.filter((c) => c.faction === "Vilão").length;
+    const heroesTotal = CHARACTERS.filter((c) => c.faction === "Hero").length;
+    const villainsTotal = CHARACTERS.filter((c) => c.faction === "Villain").length;
     const rows = galleryEntries();
-    const heroesFound = rows.filter((r) => r.character.faction === "Herói").length;
-    const villainsFound = rows.filter((r) => r.character.faction === "Vilão").length;
+    const heroesFound = rows.filter((r) => r.character.faction === "Hero").length;
+    const villainsFound = rows.filter((r) => r.character.faction === "Villain").length;
 
     $("#stat-played").textContent = String(stats.played);
     $("#stat-wins").textContent = String(stats.wins);
     $("#stat-winrate").textContent = `${winRate}%`;
-    $("#stat-avg-tries").textContent = avgTries ? avgTries.toFixed(1).replace(".", ",") : "—";
+    $("#stat-avg-tries").textContent = avgTries ? avgTries.toFixed(1) : "—";
     $("#stat-max-streak").textContent = String(stats.maxStreak);
     $("#stat-oneshot").textContent = String(stats.oneShotWins);
     $("#stat-discovered").textContent = `${galleryCount()} / ${CHARACTERS.length}`;
@@ -1123,7 +1123,7 @@
       $("#hardest-img").src = hardest.character.img;
       $("#hardest-img").alt = hardest.character.name;
       $("#hardest-name").textContent = hardest.character.name;
-      $("#hardest-tries").textContent = `${hardest.entry.worstTries} tentativa${hardest.entry.worstTries === 1 ? "" : "s"}`;
+      $("#hardest-tries").textContent = `${hardest.entry.worstTries} guess${hardest.entry.worstTries === 1 ? "" : "es"}`;
     } else if (hardestCard) {
       hardestCard.classList.add("hidden");
     }
@@ -1169,19 +1169,19 @@
     countEl.textContent = `${galleryCount()} / ${CHARACTERS.length}`;
     grid.innerHTML = "";
 
-    const rows = galleryEntries().sort((a, b) => a.character.name.localeCompare(b.character.name, "pt-BR"));
+    const rows = galleryEntries().sort((a, b) => a.character.name.localeCompare(b.character.name, "en-US"));
 
     if (rows.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted small gallery-empty";
-      empty.textContent = "Você ainda não acertou nenhum personagem no Desafio 2h. Jogue uma rodada para começar sua galeria!";
+      empty.textContent = "You haven't solved any character in the 2h Challenge yet. Play a round to start your gallery!";
       grid.appendChild(empty);
       return;
     }
 
     rows.forEach(({ character, entry }) => {
       const card = document.createElement("div");
-      card.className = "gallery-card " + (character.faction === "Herói" ? "gallery-hero" : "gallery-villain");
+      card.className = "gallery-card " + (character.faction === "Hero" ? "gallery-hero" : "gallery-villain");
 
       const img = document.createElement("img");
       img.src = character.img;
@@ -1209,9 +1209,9 @@
      Conquistas (modal)
      --------------------------------------------------------------------- */
   const TIER_META = {
-    bronze: { title: "🥉 Fáceis", cls: "tier-bronze" },
-    prata:  { title: "🥈 Médias", cls: "tier-prata" },
-    ouro:   { title: "🥇 Difíceis", cls: "tier-ouro" },
+    bronze: { title: "🥉 Easy", cls: "tier-bronze" },
+    prata:  { title: "🥈 Medium", cls: "tier-prata" },
+    ouro:   { title: "🥇 Hard", cls: "tier-ouro" },
   };
 
   function renderAchievementsModal() {
@@ -1268,15 +1268,15 @@
     const state = activeState();
     const secret = activeSecret();
     const maxTries = activeMaxTries();
-    const triesSuffix = Number.isFinite(maxTries) ? ` de ${maxTries}` : "";
+    const triesSuffix = Number.isFinite(maxTries) ? ` of ${maxTries}` : "";
     const body = $("#result-body");
     body.innerHTML = "";
 
     const title = document.createElement("div");
     title.className = "result-title " + (state.won ? "win" : "lose");
     title.textContent = state.won
-      ? `Você acertou em ${state.guessIds.length}${triesSuffix}!`
-      : "Você não descobriu dessa vez.";
+      ? `You got it in ${state.guessIds.length}${triesSuffix}!`
+      : "You didn't figure it out this time.";
     body.appendChild(title);
 
     const img = document.createElement("img");
@@ -1285,18 +1285,18 @@
     body.appendChild(img);
 
     const p = document.createElement("p");
-    const quando = isFreeMode() ? "dessa rodada" : "de hoje";
-    p.innerHTML = `O personagem secreto ${quando} era <strong>${secret.name}</strong> (${secret.faction}, ${secret.team}).`;
+    const quando = isFreeMode() ? "for this round" : "for today";
+    p.innerHTML = `The secret character ${quando} was <strong>${secret.name}</strong> (${secret.faction}, ${secret.team}).`;
     body.appendChild(p);
 
     const p2 = document.createElement("p");
     p2.className = "muted small";
     if (mode === "challenge") {
-      p2.textContent = "Um novo desafio chega a cada 2 horas — o mesmo para todo mundo.";
+      p2.textContent = "A new challenge arrives every 2 hours — the same for everyone.";
     } else if (mode === "shadowDaily") {
-      p2.textContent = "Uma nova sombra diária chega a cada 2 horas — a mesma para todo mundo.";
+      p2.textContent = "A new daily shadow arrives every 2 hours — the same for everyone.";
     } else {
-      p2.textContent = "Clique em “Novo personagem” para jogar de novo, quando quiser.";
+      p2.textContent = "Click “New character” to play again whenever you like.";
     }
     body.appendChild(p2);
 
@@ -1304,7 +1304,7 @@
       const btnAgain = document.createElement("button");
       btnAgain.type = "button";
       btnAgain.className = "share-btn";
-      btnAgain.textContent = "Jogar de novo";
+      btnAgain.textContent = "Play again";
       btnAgain.addEventListener("click", () => {
         closeModal("modal-result");
         startNewFreeRound();
@@ -1323,8 +1323,8 @@
     const title = document.createElement("div");
     title.className = "result-title " + (state.won ? "win" : "lose");
     title.textContent = state.won
-      ? `Você resolveu os ${secrets.length} em ${state.totalGuessIds.length} de ${cfg.maxTries}!`
-      : "Você não descobriu todos dessa vez.";
+      ? `You solved all ${secrets.length} in ${state.totalGuessIds.length} of ${cfg.maxTries}!`
+      : "You didn't find them all this time.";
     body.appendChild(title);
 
     const grid = document.createElement("div");
@@ -1346,8 +1346,8 @@
     const p2 = document.createElement("p");
     p2.className = "muted small";
     p2.textContent = mode === "duo"
-      ? "Um novo Duo chega a cada 2 horas — o mesmo para todo mundo."
-      : "Um novo Team chega a cada 2 horas — o mesmo para todo mundo.";
+      ? "A new Duo arrives every 2 hours — the same for everyone."
+      : "A new Team arrives every 2 hours — the same for everyone.";
     body.appendChild(p2);
   }
 
@@ -1373,9 +1373,9 @@
     const maxLabel = Number.isFinite(maxTries) ? String(maxTries) : "∞";
     const scoreLabel = state.won ? `${used}/${maxLabel}` : `X/${maxLabel}`;
     let heading;
-    if (mode === "practice") heading = `🧱 Lego Marveldle (Prática) — ${scoreLabel}`;
-    else if (mode === "shadowPractice") heading = `🧱 Lego Marveldle (Sombra Prática) — ${scoreLabel}`;
-    else if (mode === "shadowDaily") heading = `🧱 Lego Marveldle Sombra #${todayShadow.puzzleNumber} — ${scoreLabel}`;
+    if (mode === "practice") heading = `🧱 Lego Marveldle (Practice) — ${scoreLabel}`;
+    else if (mode === "shadowPractice") heading = `🧱 Lego Marveldle (Shadow Practice) — ${scoreLabel}`;
+    else if (mode === "shadowDaily") heading = `🧱 Lego Marveldle Shadow #${todayShadow.puzzleNumber} — ${scoreLabel}`;
     else heading = `🧱 Lego Marveldle #${today.puzzleNumber} — ${scoreLabel}`;
     const lines = [heading, ""];
 
@@ -1393,10 +1393,10 @@
     });
 
     let footer;
-    if (mode === "practice") footer = "LEGO Marveldle — modo prática de LEGO Marvel Super Heroes";
-    else if (mode === "shadowPractice") footer = "LEGO Marveldle — modo sombra prática de LEGO Marvel Super Heroes";
-    else if (mode === "shadowDaily") footer = "LEGO Marveldle — sombra diária (2 em 2 horas) de LEGO Marvel Super Heroes";
-    else footer = "LEGO Marveldle — desafio de 2 em 2 horas de LEGO Marvel Super Heroes";
+    if (mode === "practice") footer = "LEGO Marveldle — LEGO Marvel Super Heroes practice mode";
+    else if (mode === "shadowPractice") footer = "LEGO Marveldle — LEGO Marvel Super Heroes shadow practice mode";
+    else if (mode === "shadowDaily") footer = "LEGO Marveldle — LEGO Marvel Super Heroes daily shadow (every 2 hours)";
+    else footer = "LEGO Marveldle — LEGO Marvel Super Heroes challenge (every 2 hours)";
     lines.push("", footer);
     return lines.join("\n");
   }
@@ -1413,7 +1413,7 @@
 
     secrets.forEach((secret, i) => {
       const board = state.boards[i];
-      lines.push(`Tabuleiro ${i + 1}${board.solved ? " ✅" : ""}`);
+      lines.push(`Board ${i + 1}${board.solved ? " ✅" : ""}`);
       board.guessIds.forEach((id) => {
         const c = byId(id);
         const rowEmojis = COLUMNS
@@ -1430,8 +1430,8 @@
     });
 
     lines.push(mode === "duo"
-      ? "LEGO Marveldle — modo Duo de LEGO Marvel Super Heroes"
-      : "LEGO Marveldle — modo Team de LEGO Marvel Super Heroes");
+      ? "LEGO Marveldle — LEGO Marvel Super Heroes Duo mode"
+      : "LEGO Marveldle — LEGO Marvel Super Heroes Team mode");
     return lines.join("\n");
   }
 
@@ -1447,9 +1447,9 @@
     }
     try {
       await navigator.clipboard.writeText(text);
-      toast("Resultado copiado!");
+      toast("Result copied!");
     } catch {
-      window.prompt("Copie seu resultado:", text);
+      window.prompt("Copy your result:", text);
     }
   }
 
@@ -1551,7 +1551,7 @@
     refreshMeta();
     updateShadowHint();
     input.focus();
-    toast("Novo personagem sorteado. Boa sorte!");
+    toast("New character drawn. Good luck!");
   }
 
   if (btnNewFree) btnNewFree.addEventListener("click", startNewFreeRound);
@@ -1573,10 +1573,10 @@
      Troca de modo (Desafio 2h / Sombra Diário / Prática / Sombra Prática)
      --------------------------------------------------------------------- */
   const MODE_META = {
-    challenge:      { icon: "⏱",  label: "DESAFIO 2H" },
-    shadowDaily:    { icon: "🌘", label: "SOMBRA DIÁRIO" },
-    practice:       { icon: "🎲", label: "PRÁTICA LIVRE" },
-    shadowPractice: { icon: "🌑", label: "SOMBRA PRÁTICA" },
+    challenge:      { icon: "⏱",  label: "2H CHALLENGE" },
+    shadowDaily:    { icon: "🌘", label: "DAILY SHADOW" },
+    practice:       { icon: "🎲", label: "FREE PRACTICE" },
+    shadowPractice: { icon: "🌑", label: "SHADOW PRACTICE" },
     duo:            { icon: MULTI_MODES.duo.icon,  label: MULTI_MODES.duo.label },
     team:           { icon: MULTI_MODES.team.icon, label: MULTI_MODES.team.label },
   };
@@ -1599,17 +1599,17 @@
 
     if (resetChip) resetChip.classList.toggle("hidden", !isDailyMode());
     if (resetLabel) {
-      resetLabel.textContent = mode === "shadowDaily" ? "PRÓXIMA SOMBRA EM"
-        : mode === "duo" ? "PRÓXIMO DUO EM"
-        : mode === "team" ? "PRÓXIMO TEAM EM"
-        : "PRÓXIMO DESAFIO EM";
+      resetLabel.textContent = mode === "shadowDaily" ? "NEXT SHADOW IN"
+        : mode === "duo" ? "NEXT DUO IN"
+        : mode === "team" ? "NEXT TEAM IN"
+        : "NEXT CHALLENGE IN";
     }
     if (freeChip) freeChip.classList.toggle("hidden", isDailyMode());
     if (freeChipIcon) freeChipIcon.textContent = mode === "shadowPractice" ? "🌑" : "🎲";
     if (freeChipText) {
       freeChipText.textContent = mode === "shadowPractice"
-        ? "SEM LIMITE DE TENTATIVAS — USE A SOMBRA COMO PISTA"
-        : "SEM LIMITE DE TENTATIVAS — JOGUE QUANTAS VEZES QUISER";
+        ? "UNLIMITED GUESSES — USE THE SHADOW AS A CLUE"
+        : "UNLIMITED GUESSES — PLAY AS MANY TIMES AS YOU LIKE";
     }
 
     if (shadowHint) shadowHint.classList.toggle("hidden", !isShadowMode());
@@ -1617,17 +1617,17 @@
 
     if (taglineDetail) {
       if (mode === "practice") {
-        taglineDetail.textContent = "sem limite de tentativas • personagem novo a qualquer hora";
+        taglineDetail.textContent = "unlimited guesses • new character any time";
       } else if (mode === "shadowPractice") {
-        taglineDetail.textContent = "sem limite de tentativas • silhueta do segredo como pista extra";
+        taglineDetail.textContent = "unlimited guesses • the secret's silhouette as an extra clue";
       } else if (mode === "shadowDaily") {
-        taglineDetail.textContent = "8 tentativas • muda a cada 2h • silhueta do segredo como pista extra";
+        taglineDetail.textContent = "8 guesses • changes every 2h • the secret's silhouette as an extra clue";
       } else if (mode === "duo") {
-        taglineDetail.textContent = `${MULTI_MODES.duo.maxTries} tentativas • ${MULTI_MODES.duo.boards} personagens ao mesmo tempo • muda a cada 2h`;
+        taglineDetail.textContent = `${MULTI_MODES.duo.maxTries} guesses • ${MULTI_MODES.duo.boards} characters at once • changes every 2h`;
       } else if (mode === "team") {
-        taglineDetail.textContent = `${MULTI_MODES.team.maxTries} tentativas • ${MULTI_MODES.team.boards} personagens ao mesmo tempo • muda a cada 2h`;
+        taglineDetail.textContent = `${MULTI_MODES.team.maxTries} guesses • ${MULTI_MODES.team.boards} characters at once • changes every 2h`;
       } else {
-        taglineDetail.textContent = "8 tentativas • 1 personagem • muda a cada 2h • conta pras estatísticas";
+        taglineDetail.textContent = "8 guesses • 1 character • changes every 2h • counts toward stats";
       }
     }
 
