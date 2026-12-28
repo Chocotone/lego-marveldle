@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lego Marveldle — Adivinhe o personagem do dia</title>
+<title>Lego Marveldle — Guess the character of the day</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23D01012%22/><circle cx=%2250%22 cy=%2238%22 r=%2216%22 fill=%22%23FFD500%22/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,16 +22,16 @@
     <span class="brand-sub">SUPER HEROES • GUESS GAME</span>
   </div>
   <nav class="topbar-actions">
-    <button type="button" class="icon-btn" id="btn-modes" title="Trocar modo" aria-label="Trocar modo">
+    <button type="button" class="icon-btn" id="btn-modes" title="Change mode" aria-label="Change mode">
       <svg viewBox="0 0 24 24"><rect x="3.3" y="4.3" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="2.1" fill="none"/><rect x="13.7" y="4.3" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="2.1" fill="none"/><rect x="3.3" y="12.7" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="2.1" fill="none"/><rect x="13.7" y="12.7" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="2.1" fill="none"/></svg>
     </button>
-    <button type="button" class="icon-btn" id="btn-stats" title="Estatísticas" aria-label="Estatísticas">
+    <button type="button" class="icon-btn" id="btn-stats" title="Statistics" aria-label="Statistics">
       <svg viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
     </button>
-    <button type="button" class="icon-btn" id="btn-settings" title="Configurações" aria-label="Configurações">
+    <button type="button" class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.1 5.9l-1.7 1.7M7.6 16.4l-1.7 1.7M18.1 18.1l-1.7-1.7M7.6 7.6 5.9 5.9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
-    <button type="button" class="icon-btn" id="btn-help" title="Como jogar" aria-label="Como jogar">
+    <button type="button" class="icon-btn" id="btn-help" title="How to play" aria-label="How to play">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M9.6 9.3a2.4 2.4 0 1 1 3.6 2.1c-.9.55-1.2 1-1.2 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="16.7" r="1.15" fill="currentColor"/></svg>
     </button>
   </nav>
@@ -47,31 +47,31 @@
 
 <button type="button" class="mode-indicator" id="mode-indicator">
   <span class="mode-indicator-icon" id="mode-indicator-icon">⏱</span>
-  <span class="mode-indicator-text">MODO: <strong id="mode-indicator-label">DESAFIO 2H</strong></span>
-  <span class="mode-indicator-swap">TROCAR ↻</span>
+  <span class="mode-indicator-text">MODE: <strong id="mode-indicator-label">2H CHALLENGE</strong></span>
+  <span class="mode-indicator-swap">SWITCH ↻</span>
 </button>
 
 <div class="daily-ribbon" id="challenge-ribbon">
   <span class="issue-badge" id="issue-badge">#1</span>
-  <span>DESAFIO ATUAL</span>
+  <span>CURRENT CHALLENGE</span>
   <span class="ribbon-star">★</span>
 </div>
 
 <div class="daily-ribbon ribbon-shadow-daily hidden" id="shadow-daily-ribbon">
   <span class="issue-badge" id="issue-badge-shadow">#1</span>
-  <span>SOMBRA DIÁRIO</span>
+  <span>DAILY SHADOW</span>
   <span class="ribbon-star">★</span>
 </div>
 
 <div class="daily-ribbon hidden" id="practice-ribbon">
   <span class="issue-badge">∞</span>
-  <span>MODO PRÁTICA</span>
+  <span>PRACTICE MODE</span>
   <span class="ribbon-star">★</span>
 </div>
 
 <div class="daily-ribbon ribbon-shadow hidden" id="shadow-ribbon">
   <span class="issue-badge">🌑</span>
-  <span>SOMBRA PRÁTICA</span>
+  <span>SHADOW PRACTICE</span>
   <span class="ribbon-star">★</span>
 </div>
 
@@ -87,34 +87,34 @@
   <span class="ribbon-star">★</span>
 </div>
 
-<div class="reset-chip" id="reset-chip" title="Um novo personagem secreto é sorteado a cada 2 horas, ao mesmo tempo para todo mundo">
+<div class="reset-chip" id="reset-chip" title="A new secret character is drawn every 2 hours, at the same time for everyone">
   <span class="reset-icon" aria-hidden="true">⏱</span>
-  <span class="reset-text"><span id="reset-label">PRÓXIMO DESAFIO EM</span> <strong id="reset-countdown">--:--:--</strong></span>
+  <span class="reset-text"><span id="reset-label">NEXT CHALLENGE IN</span> <strong id="reset-countdown">--:--:--</strong></span>
 </div>
 
 <div class="practice-chip hidden" id="free-chip">
   <span class="reset-icon" aria-hidden="true" id="free-chip-icon">🎲</span>
-  <span class="reset-text" id="free-chip-text">SEM LIMITE DE TENTATIVAS — JOGUE QUANTAS VEZES QUISER</span>
-  <button type="button" id="btn-new-free" class="new-practice-btn">Novo personagem</button>
+  <span class="reset-text" id="free-chip-text">UNLIMITED GUESSES — PLAY AS MANY TIMES AS YOU LIKE</span>
+  <button type="button" id="btn-new-free" class="new-practice-btn">New character</button>
 </div>
 
 <div class="shadow-hint hidden" id="shadow-hint">
   <div class="shadow-hint-frame">
     <img id="shadow-hint-img" src="" alt="">
   </div>
-  <span class="shadow-hint-label">QUEM SERÁ...?</span>
+  <span class="shadow-hint-label">WHO COULD IT BE...?</span>
 </div>
 
 <main class="wrap">
 
   <div class="tagline comic-bubble">
-    <span class="bubble-kicker">ATENÇÃO, HERÓI!</span>
-    <strong>Adivinhe o personagem secreto de LEGO Marvel Super Heroes.</strong>
-    <span id="tagline-detail">8 tentativas • 1 personagem • muda a cada 2h • conta pras estatísticas</span>
+    <span class="bubble-kicker">HEADS UP, HERO!</span>
+    <strong>Guess the secret LEGO Marvel Super Heroes character.</strong>
+    <span id="tagline-detail">8 guesses • 1 character • changes every 2h • counts toward stats</span>
   </div>
 
   <section class="guess-box">
-    <div class="search-label"><span class="search-icon">⌕</span><span>QUEM É O PERSONAGEM?</span><span class="search-hint">Digite, escolha e mande ver.</span></div>
+    <div class="search-label"><span class="search-icon">⌕</span><span>WHO IS THE CHARACTER?</span><span class="search-hint">Type, pick and go.</span></div>
     <div class="search-row">
       <div class="combobox" id="combobox">
         <input
@@ -122,8 +122,8 @@
           id="guess-input"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Digite o nome de um personagem…"
-          aria-label="Digite o nome de um personagem"
+          placeholder="Type a character name…"
+          aria-label="Type a character name"
           aria-expanded="false"
           role="combobox"
           aria-autocomplete="list"
@@ -135,7 +135,7 @@
       <button type="button" id="btn-guess" class="ok-btn">OK</button>
     </div>
     <div class="guess-meta">
-      <span id="tries-label">Tentativa 1 de 8</span>
+      <span id="tries-label">Guess 1 of 8</span>
       <span id="game-over-badge" class="hidden"></span>
     </div>
   </section>
@@ -150,221 +150,222 @@
   <div class="multi-board-wrap hidden" id="multi-board-wrap"></div>
 
   <p class="hint-legend">
-    <span class="chip chip-correct">Verde</span> = acertou &nbsp;
-    <span class="chip chip-partial">Amarelo</span> = perto &nbsp;
-    <span class="chip chip-wrong">Cinza</span> = errado &nbsp;
-    <span class="chip chip-arrow">↑ ↓</span> = maior/depois ou menor/antes que o segredo
+    <span class="chip chip-correct">Green</span> = correct &nbsp;
+    <span class="chip chip-partial">Yellow</span> = close &nbsp;
+    <span class="chip chip-wrong">Gray</span> = wrong &nbsp;
+    <span class="chip chip-arrow">↑ ↓</span> = the secret is higher/later or lower/earlier
   </p>
 
 </main>
 
 <footer class="page-footer">
-  Feito com peças (e pistas) de LEGO Marvel Super Heroes. Não afiliado à Marvel ou à LEGO.
+  Built with bricks (and clues) from LEGO Marvel Super Heroes. Not affiliated with Marvel or LEGO.<br>
+  Some information in the character database may be incorrect.
 </footer>
 
-<!-- Modal: Escolha de modo (menu inicial) -->
+<!-- Modal: Mode selection -->
 <div class="modal-overlay" id="modal-mode-select">
   <div class="modal mode-select-modal" role="dialog" aria-modal="true" aria-labelledby="mode-select-title">
-    <button class="modal-close" data-close="modal-mode-select" aria-label="Fechar">✕</button>
-    <h2 id="mode-select-title">Escolha o modo</h2>
-    <p class="muted small">Como você quer jogar agora?</p>
+    <button class="modal-close" data-close="modal-mode-select" aria-label="Close">✕</button>
+    <h2 id="mode-select-title">Choose a mode</h2>
+    <p class="muted small">How do you want to play?</p>
     <div class="mode-menu" id="mode-menu">
       <button type="button" class="mode-card mode-card-challenge" data-mode="challenge">
         <span class="mode-card-icon">⏱</span>
         <span class="mode-card-text">
-          <strong>Desafio 2h</strong>
-          <small>O mesmo personagem pra todo mundo — muda a cada 2 horas. Conta pras estatísticas, galeria e conquistas.</small>
+          <strong>2h Challenge</strong>
+          <small>The same character for everyone — changes every 2 hours. Counts toward stats, gallery and achievements.</small>
         </span>
       </button>
       <button type="button" class="mode-card mode-card-shadow-daily" data-mode="shadowDaily">
         <span class="mode-card-icon">🌘</span>
         <span class="mode-card-text">
-          <strong>Sombra diário</strong>
-          <small>Igual ao Desafio (muda a cada 2 horas, mesmo pra todo mundo), mas com a silhueta borrada como pista extra</small>
+          <strong>Daily Shadow</strong>
+          <small>Like the Challenge (changes every 2 hours, same for everyone), plus a blurred silhouette as an extra clue</small>
         </span>
       </button>
       <button type="button" class="mode-card mode-card-practice" data-mode="practice">
         <span class="mode-card-icon">🎲</span>
         <span class="mode-card-text">
-          <strong>Prática livre</strong>
-          <small>Personagem aleatório, sem limite de tentativas</small>
+          <strong>Free Practice</strong>
+          <small>Random character, unlimited guesses</small>
         </span>
       </button>
       <button type="button" class="mode-card mode-card-shadow" data-mode="shadowPractice">
         <span class="mode-card-icon">🌑</span>
         <span class="mode-card-text">
-          <strong>Sombra prática</strong>
-          <small>Personagem aleatório com a silhueta borrada como pista extra</small>
+          <strong>Shadow Practice</strong>
+          <small>Random character with a blurred silhouette as an extra clue</small>
         </span>
       </button>
       <button type="button" class="mode-card mode-card-duo" data-mode="duo">
         <span class="mode-card-icon">👥</span>
         <span class="mode-card-text">
           <strong>Duo</strong>
-          <small>Dois personagens secretos ao mesmo tempo — cada palpite vale nos dois, 10 tentativas</small>
+          <small>Two secret characters at once — each guess counts on both, 10 guesses</small>
         </span>
       </button>
       <button type="button" class="mode-card mode-card-team" data-mode="team">
         <span class="mode-card-icon">🛡</span>
         <span class="mode-card-text">
           <strong>Team</strong>
-          <small>Quatro personagens secretos ao mesmo tempo — cada palpite vale nos quatro, 12 tentativas</small>
+          <small>Four secret characters at once — each guess counts on all four, 12 guesses</small>
         </span>
       </button>
     </div>
   </div>
 </div>
 
-<!-- Modal: Como jogar -->
+<!-- Modal: How to play -->
 <div class="modal-overlay hidden" id="modal-help">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <button class="modal-close" data-close="modal-help" aria-label="Fechar">✕</button>
-    <h2 id="help-title">Como jogar</h2>
-    <p>Um personagem de <strong>LEGO Marvel Super Heroes</strong> é escolhido em segredo. Digite um nome no campo de busca e escolha um personagem na lista. Depois de cada palpite, as pistas aparecem coloridas:</p>
+    <button class="modal-close" data-close="modal-help" aria-label="Close">✕</button>
+    <h2 id="help-title">How to play</h2>
+    <p>A <strong>LEGO Marvel Super Heroes</strong> character is secretly chosen. Type a name in the search box and pick a character from the list. After each guess, the clues show up in color:</p>
     <ul class="help-list">
-      <li><span class="dot dot-correct"></span> <strong>Verde</strong> — esse atributo é igual ao do personagem secreto.</li>
-      <li><span class="dot dot-partial"></span> <strong>Amarelo</strong> — parecido, mas não exatamente igual.</li>
-      <li><span class="dot dot-wrong"></span> <strong>Cinza</strong> — diferente.</li>
-      <li><span class="dot dot-arrow">↑↓</span> — em atributos com ordem (Letra, Custo em studs), a seta mostra se o segredo vem depois/é maior (↑) ou antes/é menor (↓) que o seu palpite.</li>
+      <li><span class="dot dot-correct"></span> <strong>Green</strong> — this attribute matches the secret character.</li>
+      <li><span class="dot dot-partial"></span> <strong>Yellow</strong> — similar, but not an exact match.</li>
+      <li><span class="dot dot-wrong"></span> <strong>Gray</strong> — different.</li>
+      <li><span class="dot dot-arrow">↑↓</span> — on ordered attributes (Letter, Stud cost), the arrow shows whether the secret is later/higher (↑) or earlier/lower (↓) than your guess.</li>
     </ul>
-    <p>Você pode esconder a foto do personagem nas <strong>Configurações</strong>, para tornar o desafio mais difícil.</p>
+    <p>You can hide the character picture in <strong>Settings</strong> to make the game harder.</p>
 
-    <h3>Modos de jogo</h3>
+    <h3>Game modes</h3>
     <ul class="help-list help-list-modes">
       <li>
         <span class="mode-dot mode-dot-challenge">⏱</span>
-        <span><strong>Desafio 2h</strong> — todo mundo recebe o mesmo personagem secreto. Ele muda automaticamente a cada <strong>2 horas</strong> (00h, 02h, 04h... sempre em horário UTC), ao mesmo tempo para todo mundo, e cada rodada vale <strong>8 tentativas</strong>. É o único modo que conta para as suas <strong>estatísticas</strong>, sua <strong>galeria</strong> e suas <strong>conquistas</strong>.</span>
+        <span><strong>2h Challenge</strong> — everyone gets the same secret character. It changes automatically every <strong>2 hours</strong> (00:00, 02:00, 04:00... always UTC), at the same time for everyone, and each round gives you <strong>8 guesses</strong>. It is the only mode that counts toward your <strong>statistics</strong>, <strong>gallery</strong> and <strong>achievements</strong>.</span>
       </li>
       <li>
         <span class="mode-dot mode-dot-shadow-daily">🌘</span>
-        <span><strong>Sombra diário</strong> — funciona igual ao Desafio (muda a cada 2 horas, mesmo personagem pra todo mundo, 8 tentativas), mas normalmente sorteia um personagem <em>diferente</em> do Desafio, e mostra a silhueta <strong>borrada</strong> do segredo como pista extra. Não altera estatísticas, galeria nem conquistas.</span>
+        <span><strong>Daily Shadow</strong> — works like the Challenge (changes every 2 hours, same character for everyone, 8 guesses), but usually draws a <em>different</em> character and shows a <strong>blurred</strong> silhouette of the secret as an extra clue. Does not affect stats, gallery or achievements.</span>
       </li>
       <li>
         <span class="mode-dot mode-dot-practice">🎲</span>
-        <span><strong>Prática livre</strong> — um personagem aleatório só para você, sem tentativas limitadas e sem hora certa. Acerte ou desista e clique em <strong>“Novo personagem”</strong> para jogar de novo, quantas vezes quiser. Não conta para as estatísticas do Desafio.</span>
+        <span><strong>Free Practice</strong> — a random character just for you, with unlimited guesses and no timer. Once you solve it, click <strong>“New character”</strong> to play again as often as you like. Does not count toward Challenge stats.</span>
       </li>
       <li>
         <span class="mode-dot mode-dot-shadow">🌑</span>
-        <span><strong>Sombra prática</strong> — igual à Prática (personagem aleatório, tentativas livres), mas o personagem secreto aparece <strong>borrado</strong> acima do tabuleiro — uma pista visual a mais.</span>
+        <span><strong>Shadow Practice</strong> — like Practice (random character, unlimited guesses), but the secret character appears <strong>blurred</strong> above the board — one more visual clue.</span>
       </li>
       <li>
         <span class="mode-dot mode-dot-duo">👥</span>
-        <span><strong>Duo</strong> — dois personagens secretos ao mesmo tempo, um em cada tabuleiro. Cada palpite vale nos dois tabuleiros ainda abertos; ao acertar um, ele congela e você continua atrás do outro. <strong>10 tentativas</strong> no total, mesmo período de 2h do Desafio. Não altera estatísticas, galeria nem conquistas.</span>
+        <span><strong>Duo</strong> — two secret characters at once, one per board. Each guess counts on every open board; once you solve one, it freezes and you keep going on the other. <strong>10 guesses</strong> in total, same 2h period as the Challenge. Does not affect stats, gallery or achievements.</span>
       </li>
       <li>
         <span class="mode-dot mode-dot-team">🛡</span>
-        <span><strong>Team</strong> — igual ao Duo, mas com <strong>quatro</strong> personagens secretos ao mesmo tempo e <strong>12 tentativas</strong> no total. Também não altera estatísticas, galeria nem conquistas.</span>
+        <span><strong>Team</strong> — like Duo, but with <strong>four</strong> secret characters at once and <strong>12 guesses</strong> in total. Also does not affect stats, gallery or achievements.</span>
       </li>
     </ul>
 
-    <h3>O que significa cada categoria</h3>
+    <h3>What each category means</h3>
     <ul class="help-list help-list-categories">
-      <li><strong>Personagem</strong> — a foto do palpite (pode ser escondida nas Configurações).</li>
-      <li><strong>1ª Letra</strong> — a primeira letra do nome do personagem. A seta indica se a letra do segredo vem depois (↑) ou antes (↓) da letra do seu palpite, em ordem alfabética.</li>
-      <li><strong>Última Letra</strong> — a última letra do nome do personagem (ignorando um sufixo entre parênteses, tipo "(Mark-7)"). Mesma lógica de seta da 1ª Letra.</li>
-      <li><strong>Alinhamento</strong> — se o personagem é do lado dos Heróis ou dos Vilões.</li>
-      <li><strong>Time</strong> — o grupo/facção do personagem (Vingadores, X-Men, Vilões do Homem-Aranha, Vilões do Homem de Ferro, Quarteto Fantástico, Guardiões da Galáxia, Asgardianos, S.H.I.E.L.D., Illuminati, Capangas — tropas/figurantes genéricos sem vilão próprio — e outros).</li>
-      <li><strong>Raça</strong> — a espécie/origem do personagem (Humano, Mutante, Inumano, Robô, Asgardiano, Alienígena, etc.). Fica <span class="dot dot-partial" style="vertical-align:middle"></span> amarelo quando a raça é diferente mas pertence ao mesmo grande grupo do segredo.</li>
-      <li><strong>Locomoção</strong> — como o personagem se desloca (Voo, Teia, Nenhuma, etc).</li>
-      <li><strong>Custo (studs)</strong> — quanto custa desbloquear o personagem na loja do jogo, em studs (a "moeda" do jogo).</li>
-      <li><strong>Tamanho</strong> — se o personagem é uma minifigura comum (<strong>Fig Pequena</strong>) ou uma das 20 Big Figs do jogo (<strong>Fig Grande</strong>): A-Bomb, Abominação, Blob, Colossus, Doombot (V-Series), Duende Verde (Ultimate), Groot, Homem de Ferro (Hulkbuster), Juggernaut, Rei do Crime, Kurse, Kurse (The Dark World), Hulk Vermelho, Stan Lee (Hulk), Thanos, Hulk, Lagarto, Rhino, Coisa e Venom (Big).</li>
+      <li><strong>Character</strong> — the picture of your guess (can be hidden in Settings).</li>
+      <li><strong>1st Letter</strong> — the first letter of the character's name. The arrow shows whether the secret's letter comes after (↑) or before (↓) yours alphabetically.</li>
+      <li><strong>Last Letter</strong> — the last letter of the character's name (ignoring a suffix in parentheses, like "(Mark-7)"). Same arrow logic as 1st Letter.</li>
+      <li><strong>Alignment</strong> — whether the character is a Hero or a Villain.</li>
+      <li><strong>Team</strong> — the character's group (Avengers, X-Men, Spider-Man Villains, Iron Man Villains, Fantastic Four, Guardians of the Galaxy, Asgardians, S.H.I.E.L.D., Illuminati, Henchmen — generic troops with no boss of their own — and others).</li>
+      <li><strong>Race</strong> — the character's species/origin (Human, Mutant, Inhuman, Robot, Asgardian, Alien, etc.). It turns <span class="dot dot-partial" style="vertical-align:middle"></span> yellow when the race differs but belongs to the same broad group as the secret's.</li>
+      <li><strong>Travel</strong> — how the character gets around (Flight, Web, None).</li>
+      <li><strong>Cost (studs)</strong> — how much it costs to unlock the character in the game's shop, in studs (the game's currency).</li>
+      <li><strong>Size</strong> — whether the character is a regular minifigure (<strong>Small Fig</strong>) or one of the game's 20 Big Figs (<strong>Big Fig</strong>): A-Bomb, Abomination, Blob, Colossus, Doombot (V-Series), Green Goblin (Ultimate), Groot, Iron Man (Hulkbuster), Juggernaut, Kingpin, Kurse, Kurse (The Dark World), Red Hulk, Stan Lee (Hulk), Thanos, The Hulk, The Lizard, The Rhino, The Thing and Venom (Big).</li>
     </ul>
 
-    <h3>Estatísticas, galeria e conquistas</h3>
-    <p>Só o <strong>Desafio 2h</strong> alimenta as suas Estatísticas, a sua Galeria e as Conquistas — os outros três modos são só pra jogar à vontade, sem contar ponto. Sua <strong>Galeria</strong> (acessível pelas Estatísticas) é um almanaque local que guarda a foto de cada personagem que você já venceu no Desafio, e quantas vezes você já venceu cada um. As <strong>Conquistas</strong> desbloqueiam conforme você joga o Desafio — dá uma olhada na aba de Estatísticas para ver quais faltam.</p>
+    <h3>Statistics, gallery and achievements</h3>
+    <p>Only the <strong>2h Challenge</strong> feeds your Statistics, Gallery and Achievements — the other modes are just for fun. Your <strong>Gallery</strong> (opened from Statistics) is a local album with every character you have solved in the Challenge and how many times. <strong>Achievements</strong> unlock as you play the Challenge — check the Statistics screen to see which ones are left.</p>
 
-    <p class="muted">No modo Desafio, ninguém escolhe ou escreve a resposta com antecedência: o personagem é sorteado por uma fórmula matemática a partir da hora atual, e todo mundo que jogar no mesmo período de 2 horas recebe o mesmo desafio.</p>
+    <p class="muted">In Challenge mode nobody picks or writes the answer in advance: the character is drawn by a math formula from the current time, and everyone playing in the same 2-hour period gets the same challenge.</p>
   </div>
 </div>
 
-<!-- Modal: Configurações -->
+<!-- Modal: Settings -->
 <div class="modal-overlay hidden" id="modal-settings">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <button class="modal-close" data-close="modal-settings" aria-label="Fechar">✕</button>
-    <h2 id="settings-title">Configurações</h2>
+    <button class="modal-close" data-close="modal-settings" aria-label="Close">✕</button>
+    <h2 id="settings-title">Settings</h2>
     <label class="switch-row">
-      <span>Mostrar a foto do personagem nos palpites</span>
+      <span>Show the character picture in guesses</span>
       <span class="switch">
         <input type="checkbox" id="toggle-photo" checked>
         <span class="switch-slider"></span>
       </span>
     </label>
-    <p class="muted small">Com essa opção desligada, você só vê os atributos — sem a imagem para te dar dica.</p>
+    <p class="muted small">With this off, you only see the attributes — no picture to hint at anything.</p>
   </div>
 </div>
 
-<!-- Modal: Estatísticas -->
+<!-- Modal: Statistics -->
 <div class="modal-overlay hidden" id="modal-stats">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-    <button class="modal-close" data-close="modal-stats" aria-label="Fechar">✕</button>
-    <h2 id="stats-title">Estatísticas</h2>
-    <p class="muted small">Estatísticas do modo <strong>Desafio 2h</strong> — os outros modos não contam pontos.</p>
+    <button class="modal-close" data-close="modal-stats" aria-label="Close">✕</button>
+    <h2 id="stats-title">Statistics</h2>
+    <p class="muted small">Statistics for <strong>2h Challenge</strong> mode — other modes don't count.</p>
     <div class="stats-grid stats-grid-3">
-      <div class="stat"><span class="stat-num" id="stat-played">0</span><span class="stat-label">Partidas</span></div>
-      <div class="stat"><span class="stat-num" id="stat-wins">0</span><span class="stat-label">Vitórias</span></div>
-      <div class="stat"><span class="stat-num" id="stat-winrate">0%</span><span class="stat-label">Taxa de acerto</span></div>
-      <div class="stat"><span class="stat-num" id="stat-avg-tries">—</span><span class="stat-label">Média de tentativas</span></div>
-      <div class="stat"><span class="stat-num" id="stat-max-streak">0</span><span class="stat-label">Melhor sequência</span></div>
-      <div class="stat"><span class="stat-num" id="stat-oneshot">0</span><span class="stat-label">Acertos em 1 tentativa</span></div>
-      <div class="stat"><span class="stat-num" id="stat-discovered">0 / 0</span><span class="stat-label">Personagens descobertos</span></div>
-      <div class="stat"><span class="stat-num" id="stat-heroes">0 / 0</span><span class="stat-label">Heróis descobertos</span></div>
-      <div class="stat"><span class="stat-num" id="stat-villains">0 / 0</span><span class="stat-label">Vilões descobertos</span></div>
+      <div class="stat"><span class="stat-num" id="stat-played">0</span><span class="stat-label">Played</span></div>
+      <div class="stat"><span class="stat-num" id="stat-wins">0</span><span class="stat-label">Wins</span></div>
+      <div class="stat"><span class="stat-num" id="stat-winrate">0%</span><span class="stat-label">Win rate</span></div>
+      <div class="stat"><span class="stat-num" id="stat-avg-tries">—</span><span class="stat-label">Average guesses</span></div>
+      <div class="stat"><span class="stat-num" id="stat-max-streak">0</span><span class="stat-label">Best streak</span></div>
+      <div class="stat"><span class="stat-num" id="stat-oneshot">0</span><span class="stat-label">First-try wins</span></div>
+      <div class="stat"><span class="stat-num" id="stat-discovered">0 / 0</span><span class="stat-label">Characters found</span></div>
+      <div class="stat"><span class="stat-num" id="stat-heroes">0 / 0</span><span class="stat-label">Heroes found</span></div>
+      <div class="stat"><span class="stat-num" id="stat-villains">0 / 0</span><span class="stat-label">Villains found</span></div>
     </div>
 
     <div class="hardest-card hidden" id="hardest-card">
-      <span class="hardest-label">SEU PERSONAGEM MAIS DIFÍCIL</span>
+      <span class="hardest-label">YOUR HARDEST CHARACTER</span>
       <div class="hardest-body">
         <img id="hardest-img" src="" alt="">
         <div class="hardest-info">
           <strong id="hardest-name">—</strong>
-          <span id="hardest-tries">0 tentativas</span>
+          <span id="hardest-tries">0 guesses</span>
         </div>
       </div>
     </div>
 
-    <h3 class="dist-title">Distribuição de tentativas</h3>
+    <h3 class="dist-title">Guess distribution</h3>
     <div id="dist-chart" class="dist-chart"></div>
 
     <div class="stats-links">
-      <button type="button" class="ghost-btn" id="btn-open-gallery">🖼 Ver galeria</button>
-      <button type="button" class="ghost-btn" id="btn-open-achievements">🏆 Ver conquistas</button>
+      <button type="button" class="ghost-btn" id="btn-open-gallery">🖼 View gallery</button>
+      <button type="button" class="ghost-btn" id="btn-open-achievements">🏆 View achievements</button>
     </div>
 
-    <button type="button" id="btn-share" class="share-btn hidden">Compartilhar resultado</button>
+    <button type="button" id="btn-share" class="share-btn hidden">Share result</button>
   </div>
 </div>
 
-<!-- Modal: Galeria (almanaque de personagens vencidos no Desafio 2h) -->
+<!-- Modal: Gallery -->
 <div class="modal-overlay hidden" id="modal-gallery">
   <div class="modal gallery-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
-    <button class="modal-close" data-close="modal-gallery" aria-label="Fechar">✕</button>
-    <h2 id="gallery-title">Galeria</h2>
-    <p class="muted small">Personagens que você já descobriu no <strong>Desafio 2h</strong>: <strong id="gallery-count">0 / 0</strong></p>
+    <button class="modal-close" data-close="modal-gallery" aria-label="Close">✕</button>
+    <h2 id="gallery-title">Gallery</h2>
+    <p class="muted small">Characters you have found in the <strong>2h Challenge</strong>: <strong id="gallery-count">0 / 0</strong></p>
     <div class="gallery-grid" id="gallery-grid"></div>
   </div>
 </div>
 
-<!-- Modal: Conquistas -->
+<!-- Modal: Achievements -->
 <div class="modal-overlay hidden" id="modal-achievements">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="achievements-title">
-    <button class="modal-close" data-close="modal-achievements" aria-label="Fechar">✕</button>
-    <h2 id="achievements-title">Conquistas</h2>
-    <p class="muted small"><strong id="achievements-count">0 / 0</strong> desbloqueadas</p>
+    <button class="modal-close" data-close="modal-achievements" aria-label="Close">✕</button>
+    <h2 id="achievements-title">Achievements</h2>
+    <p class="muted small"><strong id="achievements-count">0 / 0</strong> unlocked</p>
     <div id="achievements-list" class="achievements-list"></div>
   </div>
 </div>
 
-<!-- Modal: fim de jogo -->
+<!-- Modal: Game over -->
 <div class="modal-overlay hidden" id="modal-result">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-    <button class="modal-close" data-close="modal-result" aria-label="Fechar">✕</button>
-    <h2 id="result-title">Resultado</h2>
+    <button class="modal-close" data-close="modal-result" aria-label="Close">✕</button>
+    <h2 id="result-title">Result</h2>
     <div id="result-body" class="result-body"></div>
-    <button type="button" id="btn-share-2" class="share-btn">Compartilhar resultado</button>
+    <button type="button" id="btn-share-2" class="share-btn">Share result</button>
   </div>
 </div>
 
-<script src="js/characters.js?v=9"></script>
-<script src="js/game.js?v=9"></script>
+<script src="js/characters.js?v=10"></script>
+<script src="js/game.js?v=10"></script>
 </body>
 </html>
